@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-page: #f6f7fa;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --bg-muted: #edf0f6;
+
+  --text-primary: #0a1a33;
+  --text-secondary: #4a5a75;
+  --text-muted: #6c7a93;
+
+  --border-subtle: #e1e6ef;
+  --border-strong: #c9d2e3;
+
+  --brand-navy: #0a1a33;
+  --brand-royal: #2447a8;
+  --brand-gold: #c9a45c;
+  --brand-gold-soft: rgba(201, 164, 92, 0.14);
+  --brand-emerald: #0f8a6a;
+  --brand-ruby: #b3364a;
+}
+
+.dark {
+  --bg-page: #060f1e;
+  --bg-surface: #0a1a33;
+  --bg-surface-elevated: #102444;
+  --bg-glass: rgba(10, 26, 51, 0.84);
+  --bg-muted: #13294b;
+
+  --text-primary: #f6f7fa;
+  --text-secondary: #b9c5da;
+  --text-muted: #8898b4;
+
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+
+  --brand-navy: #0a1a33;
+  --brand-royal: #4b74e0;
+  --brand-gold: #c9a45c;
+  --brand-gold-soft: rgba(201, 164, 92, 0.18);
+  --brand-emerald: #18b58c;
+  --brand-ruby: #d95368;
+}
+
+@theme inline {
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.vip-glass {
+  background-color: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

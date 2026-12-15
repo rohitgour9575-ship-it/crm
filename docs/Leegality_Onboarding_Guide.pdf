@@ -1,0 +1,56 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length 2712 >> stream
+BT /F1 13 Tf 45 785 Td (LEEGALITY E-SIGN ONBOARDING GUIDE \(FOR CLIENT\)) Tj ET
+BT /F1 10 Tf 45 766 Td (Prepared for: Intake Research) Tj ET
+BT /F1 10 Tf 45 747 Td (================================================================) Tj ET
+BT /F1 10 Tf 45 728 Td () Tj ET
+BT /F1 10 Tf 45 709 Td (STEP 1: REQUEST ACCOUNT ON LEEGALITY) Tj ET
+BT /F1 10 Tf 45 690 Td (1. Open: https://www.leegality.com/contact-us) Tj ET
+BT /F1 10 Tf 45 671 Td (2. Fill in your Name, Company Name \(Intake Research\), Work Email & Phone.) Tj ET
+BT /F1 10 Tf 45 652 Td (3. Requirement: Leegality API account for Aadhaar eSign & client agreements.) Tj ET
+BT /F1 10 Tf 45 633 Td (4. Submit the form. Leegality team will contact you within 24 hours.) Tj ET
+BT /F1 10 Tf 45 614 Td () Tj ET
+BT /F1 10 Tf 45 595 Td (STEP 2: COMPLETE BUSINESS KYC & PLAN ACTIVATION) Tj ET
+BT /F1 10 Tf 45 576 Td (Keep these documents ready for Leegality KYC verification:) Tj ET
+BT /F1 10 Tf 45 557 Td (- Company PAN Card) Tj ET
+BT /F1 10 Tf 45 538 Td (- Certificate of Incorporation / Business Registration) Tj ET
+BT /F1 10 Tf 45 519 Td (- GST Certificate \(if applicable\)) Tj ET
+BT /F1 10 Tf 45 500 Td (- SEBI Research Analyst Registration Certificate \(if applicable\)) Tj ET
+BT /F1 10 Tf 45 481 Td (- Authorized Signatory PAN/Aadhaar + Authorization Letter) Tj ET
+BT /F1 10 Tf 45 462 Td (Once verified, Leegality will email your Dashboard login credentials.) Tj ET
+BT /F1 10 Tf 45 443 Td () Tj ET
+BT /F1 10 Tf 45 424 Td (STEP 3: CREATE AGREEMENT WORKFLOW \(IN LEEGALITY DASHBOARD\)) Tj ET
+BT /F1 10 Tf 45 405 Td (1. Log in to the Leegality Dashboard.) Tj ET
+BT /F1 10 Tf 45 386 Td (2. Go to Workflows -> Create Workflow.) Tj ET
+BT /F1 10 Tf 45 367 Td (3. Upload your Terms & Conditions + MITC PDF.) Tj ET
+BT /F1 10 Tf 45 348 Td (4. Place the Client Signature field on the required page\(s\).) Tj ET
+BT /F1 10 Tf 45 329 Td (5. Enable Aadhaar eSign \(and/or Virtual Sign\).) Tj ET
+BT /F1 10 Tf 45 310 Td (6. Save the workflow and copy the Workflow ID.) Tj ET
+BT /F1 10 Tf 45 291 Td () Tj ET
+BT /F1 10 Tf 45 272 Td (STEP 4: GENERATE API KEY & SHARE WITH DEVELOPER) Tj ET
+BT /F1 10 Tf 45 253 Td (1. Go to Settings -> API / Integrations \(or Auth Token\).) Tj ET
+BT /F1 10 Tf 45 234 Td (2. Generate / Copy Private Auth Token \(X-Auth-Token\).) Tj ET
+BT /F1 10 Tf 45 215 Td (3. Set Webhook URL to: https://<your-crm-domain>/api/webhooks/esign) Tj ET
+BT /F1 10 Tf 45 196 Td (4. Copy the Webhook Secret / Salt.) Tj ET
+BT /F1 10 Tf 45 177 Td (5. Share these 3 items with your developer:) Tj ET
+BT /F1 10 Tf 45 158 Td (   - Private Auth Token \(X-Auth-Token\)) Tj ET
+BT /F1 10 Tf 45 139 Td (   - Workflow ID) Tj ET
+BT /F1 10 Tf 45 120 Td (   - Webhook Secret) Tj ET
+endstream
+endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000003004 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+3074
+%%EOF
