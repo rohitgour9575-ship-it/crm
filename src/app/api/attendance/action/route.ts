@@ -8,17 +8,63 @@ export async function POST(request: Request) {
   if (errorResponse) return errorResponse;
 
   const body = await request.json().catch(() => null);
-  const action = body?.action as
+  const rawAction = body?.action as
+    | "START_WORK"
     | "START_BREAK"
     | "END_BREAK"
+    | "END_WORK"
     | "CHECK_OUT"
     | undefined;
 
-  if (!action || !["START_BREAK", "END_BREAK", "CHECK_OUT"].includes(action)) {
+  const action = rawAction === "END_WORK" ? "CHECK_OUT" : rawAction;
+
+  if (!action || !["START_WORK", "START_BREAK", "END_BREAK", "CHECK_OUT"].includes(action)) {
     return NextResponse.json({ error: "Invalid attendance action" }, { status: 400 });
   }
 
   const today = getTodayISTDate();
+  const now = new Date();
+
+  if (action === "START_WORK") {
+    const existing = await prisma.attendanceRecord.findUnique({
+      where: { userId_date: { userId: user.id, date: today } },
+      include: { breaks: { orderBy: { startedAt: "desc" } } },
+    });
+    if (existing) {
+      return NextResponse.json({ record: existing });
+    }
+
+    const dbUser = await prisma.user.findUnique({
+      where: { id: user.id },
+      include: { shift: true },
+    });
+
+    let isLate = false;
+    if (dbUser?.shift) {
+      const [h, m] = dbUser.shift.startTime.split(":").map(Number);
+      const istTime = new Date(
+        now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
+      );
+      const shiftStartMins = h * 60 + m + dbUser.shift.graceMinutes;
+      const nowMins = istTime.getHours() * 60 + istTime.getMinutes();
+      isLate = nowMins > shiftStartMins;
+    }
+
+    const created = await prisma.attendanceRecord.create({
+      data: {
+        userId: user.id,
+        date: today,
+        checkInAt: now,
+        workState: "WORKING",
+        status: isLate ? "LATE" : "PRESENT",
+        isLate,
+      },
+      include: { breaks: { orderBy: { startedAt: "desc" } } },
+    });
+
+    return NextResponse.json({ record: created });
+  }
+
   const record = await prisma.attendanceRecord.findUnique({
     where: { userId_date: { userId: user.id, date: today } },
     include: {
@@ -29,12 +75,10 @@ export async function POST(request: Request) {
 
   if (!record) {
     return NextResponse.json(
-      { error: "No check-in record found for today" },
+      { error: "Please click Start Work first" },
       { status: 404 }
     );
   }
-
-  const now = new Date();
 
   if (action === "START_BREAK") {
     if (record.workState !== "WORKING") {

@@ -18,42 +18,16 @@ export async function GET() {
   if (errorResponse) return errorResponse;
 
   const today = getTodayISTDate();
-  const dbUser = await prisma.user.findUnique({
-    where: { id: user.id },
-    include: { shift: true },
-  });
-
-  let record = await prisma.attendanceRecord.findUnique({
-    where: { userId_date: { userId: user.id, date: today } },
-    include: { breaks: { orderBy: { startedAt: "desc" } } },
-  });
-
-  if (!record) {
-    const now = new Date();
-    let isLate = false;
-    if (dbUser?.shift) {
-      const [h, m] = dbUser.shift.startTime.split(":").map(Number);
-      const istTime = new Date(
-        now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
-      );
-      const shiftStartMins = h * 60 + m + dbUser.shift.graceMinutes;
-      const nowMins = istTime.getHours() * 60 + istTime.getMinutes();
-      isLate = nowMins > shiftStartMins;
-    }
-
-    record = await prisma.attendanceRecord.create({
-      data: {
-        userId: user.id,
-        date: today,
-        checkInAt: now,
-        workState: "WORKING",
-        status: isLate ? "LATE" : "PRESENT",
-        isLate,
-      },
+  const [dbUser, record] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: user.id },
+      include: { shift: true },
+    }),
+    prisma.attendanceRecord.findUnique({
+      where: { userId_date: { userId: user.id, date: today } },
       include: { breaks: { orderBy: { startedAt: "desc" } } },
-    });
-  }
+    }),
+  ]);
 
   return NextResponse.json({ record, shift: dbUser?.shift ?? null });
 }
-

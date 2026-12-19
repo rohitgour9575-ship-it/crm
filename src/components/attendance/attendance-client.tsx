@@ -5,6 +5,8 @@ import {
   Calendar,
   CheckCircle2,
   Coffee,
+  Download,
+  FileSpreadsheet,
   LogOut,
   Play,
   Users,
@@ -50,20 +52,45 @@ interface TeamBoardRow {
   workState: string;
   status: string;
   checkInAt: string | null;
+  checkOutAt: string | null;
   isLate: boolean;
+}
+
+interface SheetRow {
+  id: string;
+  date: string;
+  checkInAt: string | null;
+  checkOutAt: string | null;
+  netWorkMins: number;
+  totalBreakMins: number;
+  status: string;
+  user: { id: string; name: string; employeeCode: string };
+}
+
+function formatMins(mins: number): string {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${h}h ${m}m`;
 }
 
 export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
   const [record, setRecord] = useState<AttendanceRecord | null>(null);
-  const [elapsedSec, setElapsedSec] = useState(0);
   const [balances, setBalances] = useState<LeaveBalance[]>([]);
   const [myLeaves, setMyLeaves] = useState<LeaveRequestItem[]>([]);
   const [teamLeaves, setTeamLeaves] = useState<LeaveRequestItem[]>([]);
   const [teamBoard, setTeamBoard] = useState<TeamBoardRow[]>([]);
   const [leaveTypes, setLeaveTypes] = useState<{ id: string; name: string }[]>([]);
-  const [tab, setTab] = useState<"daily" | "leave" | "team">("daily");
+  const [tab, setTab] = useState<"daily" | "leave" | "team" | "sheet">("daily");
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+
+  const defaultMonth = new Date().toISOString().slice(0, 7);
+  const [sheetMonth, setSheetMonth] = useState(defaultMonth);
+  const [sheetEmployeeId, setSheetEmployeeId] = useState("");
+  const [sheetRecords, setSheetRecords] = useState<SheetRow[]>([]);
+  const [sheetEmployees, setSheetEmployees] = useState<
+    { id: string; name: string; employeeCode: string }[]
+  >([]);
 
   const [leaveForm, setLeaveForm] = useState({
     leaveTypeId: "",
@@ -73,6 +100,18 @@ export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
     reason: "",
     confirmUnpaid: false,
   });
+
+  async function loadSheet(m = sheetMonth, empId = sheetEmployeeId) {
+    if (!isAdmin) return;
+    const res = await fetch(
+      `/api/attendance/sheet?month=${encodeURIComponent(m)}&employeeId=${encodeURIComponent(empId)}`
+    );
+    if (res.ok) {
+      const s = await res.json();
+      setSheetRecords(s.records ?? []);
+      setSheetEmployees(s.employees ?? []);
+    }
+  }
 
   async function loadAll() {
     const [attRes, leaveRes] = await Promise.all([
@@ -99,6 +138,7 @@ export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
         const t = await teamRes.json();
         setTeamBoard(t.board ?? []);
       }
+      await loadSheet();
     }
   }
 
@@ -107,22 +147,9 @@ export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (!record?.checkInAt || record.workState === "CHECKED_OUT") return;
-    const updateTimer = () => {
-      const diff = Math.max(
-        0,
-        Math.floor((Date.now() - new Date(record.checkInAt!).getTime()) / 1000) -
-          record.totalBreakMins * 60
-      );
-      setElapsedSec(diff);
-    };
-    updateTimer();
-    const id = setInterval(updateTimer, 1000);
-    return () => clearInterval(id);
-  }, [record]);
-
-  async function handleAction(action: "START_BREAK" | "END_BREAK" | "CHECK_OUT") {
+  async function handleAction(
+    action: "START_WORK" | "START_BREAK" | "END_BREAK" | "END_WORK"
+  ) {
     setErr(null);
     const res = await fetch("/api/attendance/action", {
       method: "POST",
@@ -166,10 +193,6 @@ export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
     if (res.ok) loadAll();
   }
 
-  const hrs = String(Math.floor(elapsedSec / 3600)).padStart(2, "0");
-  const mins = String(Math.floor((elapsedSec % 3600) / 60)).padStart(2, "0");
-  const secs = String(elapsedSec % 60).padStart(2, "0");
-
   return (
     <div className="space-y-6">
       <div>
@@ -177,7 +200,7 @@ export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
           Attendance &amp; Leave
         </h1>
         <p className="text-sm text-[var(--text-secondary)]">
-          Server-verified check-in, break tracking, leave balances, and team board.
+          Start Work / End Work tracking, leave balances, and monthly attendance sheet.
         </p>
       </div>
 
@@ -189,7 +212,7 @@ export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
             tab === "daily" ? "bg-[var(--brand-gold-soft)]" : "text-[var(--text-muted)]"
           }`}
         >
-          Daily Timer
+          Daily Attendance
         </button>
         <button
           type="button"
@@ -201,16 +224,28 @@ export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
           Leave &amp; Balances
         </button>
         {isAdmin && (
-          <button
-            type="button"
-            onClick={() => setTab("team")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium cursor-pointer ${
-              tab === "team" ? "bg-[var(--brand-gold-soft)]" : "text-[var(--text-muted)]"
-            }`}
-          >
-            <Users className="h-4 w-4" />
-            Live Team Board
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setTab("team")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium cursor-pointer ${
+                tab === "team" ? "bg-[var(--brand-gold-soft)]" : "text-[var(--text-muted)]"
+              }`}
+            >
+              <Users className="h-4 w-4" />
+              Live Team Board
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("sheet")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium cursor-pointer ${
+                tab === "sheet" ? "bg-[var(--brand-gold-soft)]" : "text-[var(--text-muted)]"
+              }`}
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              Attendance Sheet
+            </button>
+          </>
         )}
       </div>
 
@@ -227,30 +262,55 @@ export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  Today&apos;s Status
+                  Today&apos;s Work Status
                 </p>
                 <p className="font-display text-2xl font-semibold mt-1">
-                  {record?.workState.replace("_", " ") ?? "Loading..."}
+                  {record ? record.workState.replace("_", " ") : "NOT STARTED"}
                 </p>
               </div>
               <span className="rounded-full bg-[#0F8A6A]/15 px-3 py-1 text-xs font-semibold text-[#0F8A6A]">
-                {record?.status ?? "PRESENT"}
+                {record?.status ?? "PENDING"}
               </span>
             </div>
 
-            <div className="rounded-2xl bg-[var(--bg-muted)]/60 p-6 text-center">
-              <p className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
-                Net Work Timer
-              </p>
-              <p className="font-display mt-2 text-4xl font-semibold tabular-nums tracking-tight">
-                {hrs}:{mins}:{secs}
-              </p>
-              <p className="mt-2 text-xs text-[var(--text-secondary)] tabular-nums">
-                Check-in: {formatISTTime(record?.checkInAt)} · Breaks: {record?.totalBreakMins ?? 0}m
-              </p>
+            <div className="grid grid-cols-3 gap-3 rounded-2xl bg-[var(--bg-muted)]/60 p-4 text-center">
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  Start Work
+                </p>
+                <p className="mt-1 text-sm font-semibold tabular-nums">
+                  {formatISTTime(record?.checkInAt)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  End Work
+                </p>
+                <p className="mt-1 text-sm font-semibold tabular-nums">
+                  {formatISTTime(record?.checkOutAt)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  Net Work
+                </p>
+                <p className="mt-1 text-sm font-semibold tabular-nums">
+                  {record ? formatMins(record.netWorkMins) : "—"}
+                </p>
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-3">
+              {!record && (
+                <button
+                  type="button"
+                  onClick={() => handleAction("START_WORK")}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#0F8A6A] py-2.5 text-sm font-semibold text-white cursor-pointer"
+                >
+                  <Play className="h-4 w-4" />
+                  Start Work
+                </button>
+              )}
               {record?.workState === "WORKING" && (
                 <button
                   type="button"
@@ -274,11 +334,11 @@ export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
               {record && record.workState !== "CHECKED_OUT" && (
                 <button
                   type="button"
-                  onClick={() => handleAction("CHECK_OUT")}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#B3364A] py-2.5 text-sm font-medium text-white cursor-pointer"
+                  onClick={() => handleAction("END_WORK")}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#B3364A] py-2.5 text-sm font-semibold text-white cursor-pointer"
                 >
                   <LogOut className="h-4 w-4" />
-                  Check Out
+                  End Work
                 </button>
               )}
             </div>
@@ -414,7 +474,8 @@ export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
                 <th className="px-5 py-3 font-medium">Employee</th>
                 <th className="px-5 py-3 font-medium">State</th>
                 <th className="px-5 py-3 font-medium">Status</th>
-                <th className="px-5 py-3 font-medium">Check-in (IST)</th>
+                <th className="px-5 py-3 font-medium">Start Work (IST)</th>
+                <th className="px-5 py-3 font-medium">End Work (IST)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -429,13 +490,111 @@ export function AttendanceClient({ isAdmin }: { isAdmin: boolean }) {
                   <td className="px-5 py-3 text-xs tabular-nums">
                     {formatISTTime(row.checkInAt)}
                   </td>
+                  <td className="px-5 py-3 text-xs tabular-nums">
+                    {formatISTTime(row.checkOutAt)}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+
+      {tab === "sheet" && isAdmin && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <input
+                type="month"
+                value={sheetMonth}
+                onChange={(e) => {
+                  setSheetMonth(e.target.value);
+                  loadSheet(e.target.value, sheetEmployeeId);
+                }}
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm"
+              />
+              <select
+                value={sheetEmployeeId}
+                onChange={(e) => {
+                  setSheetEmployeeId(e.target.value);
+                  loadSheet(sheetMonth, e.target.value);
+                }}
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm"
+              >
+                <option value="">All Employees</option>
+                {sheetEmployees.map((emp) => (
+                  <option key={emp.id} value={emp.id}>
+                    {emp.name} ({emp.employeeCode})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <a
+                href={`/api/attendance/export?format=xlsx&month=${encodeURIComponent(sheetMonth)}&employeeId=${encodeURIComponent(sheetEmployeeId)}`}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#C9A45C] px-3.5 py-2 text-xs font-semibold text-[#0A1A33]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Monthly Excel
+              </a>
+              <a
+                href={`/api/attendance/export?format=pdf&month=${encodeURIComponent(sheetMonth)}&employeeId=${encodeURIComponent(sheetEmployeeId)}`}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium"
+              >
+                <Download className="h-3.5 w-3.5 text-[#B3364A]" />
+                Monthly PDF
+              </a>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]/50 text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                <tr>
+                  <th className="px-5 py-3 font-medium">Date</th>
+                  <th className="px-5 py-3 font-medium">Employee</th>
+                  <th className="px-5 py-3 font-medium">Start Work</th>
+                  <th className="px-5 py-3 font-medium">End Work</th>
+                  <th className="px-5 py-3 font-medium">Total Work</th>
+                  <th className="px-5 py-3 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {sheetRecords.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-10 text-center text-xs text-[var(--text-muted)]">
+                      No attendance records for this month.
+                    </td>
+                  </tr>
+                ) : (
+                  sheetRecords.map((r) => (
+                    <tr key={r.id}>
+                      <td className="px-5 py-3 text-xs tabular-nums">{formatISTDate(r.date)}</td>
+                      <td className="px-5 py-3 font-medium">
+                        {r.user.name}{" "}
+                        <span className="text-xs text-[var(--text-muted)]">
+                          ({r.user.employeeCode})
+                        </span>
+                      </td>
+                      <td className="px-5 py-3 text-xs tabular-nums">
+                        {formatISTTime(r.checkInAt)}
+                      </td>
+                      <td className="px-5 py-3 text-xs tabular-nums">
+                        {formatISTTime(r.checkOutAt)}
+                      </td>
+                      <td className="px-5 py-3 text-xs font-semibold tabular-nums">
+                        {formatMins(r.netWorkMins)}
+                      </td>
+                      <td className="px-5 py-3 text-xs">{r.status}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

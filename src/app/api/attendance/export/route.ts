@@ -10,10 +10,25 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const format = searchParams.get("format") === "pdf" ? "pdf" : "xlsx";
+  const monthParam = searchParams.get("month"); // YYYY-MM
+  const employeeId = searchParams.get("employeeId") ?? "";
+
+  let dateFilter: { gte?: Date; lte?: Date } | undefined;
+  if (monthParam && /^\d{4}-\d{2}$/.test(monthParam)) {
+    const [y, m] = monthParam.split("-").map(Number);
+    dateFilter = {
+      gte: new Date(Date.UTC(y, m - 1, 1)),
+      lte: new Date(Date.UTC(y, m, 0, 23, 59, 59)),
+    };
+  }
 
   const records = await prisma.attendanceRecord.findMany({
+    where: {
+      ...(dateFilter ? { date: dateFilter } : {}),
+      ...(employeeId ? { userId: employeeId } : {}),
+    },
     orderBy: [{ date: "desc" }],
-    take: 200,
+    take: 500,
     include: { user: { select: { name: true, employeeCode: true } } },
   });
 
