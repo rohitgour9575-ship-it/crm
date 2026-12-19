@@ -235,9 +235,18 @@ export function WorkspaceClient({
                   {selectedLead.leadCode} · {selectedLead.mobile}
                 </p>
               </div>
-              <button type="button" onClick={() => setSelectedLead(null)} className="p-1">
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                <a
+                  href={`tel:${selectedLead.mobile}`}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F8A6A] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  Free Call
+                </a>
+                <button type="button" onClick={() => setSelectedLead(null)} className="p-1">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
             <form onSubmit={handleLogCall} className="space-y-4">
