@@ -45,12 +45,14 @@ export function WorkspaceClient({
   initialData: {
     newLeads: WorkspaceLead[];
     activeList: WorkspaceLead[];
+    freeCalls: WorkspaceLead[];
     followUps: WorkspaceLead[];
     converted: WorkspaceLead[];
+    statusCounts: Record<string, number>;
   };
 }) {
   const [data, setData] = useState(initialData);
-  const [tab, setTab] = useState<"new" | "active" | "followups" | "converted">("new");
+  const [tab, setTab] = useState<"new" | "active" | "free_call" | "followups" | "converted">("new");
   const [selectedLead, setSelectedLead] = useState<WorkspaceLead | null>(null);
   const [newStatus, setNewStatus] = useState<string>("INTERESTED");
   const [remarks, setRemarks] = useState("");
@@ -63,6 +65,8 @@ export function WorkspaceClient({
       ? data.newLeads
       : tab === "active"
       ? data.activeList
+      : tab === "free_call"
+      ? data.freeCalls
       : tab === "followups"
       ? data.followUps
       : data.converted;
@@ -117,6 +121,7 @@ export function WorkspaceClient({
   const tabs = [
     { id: "new" as const, label: "New Leads", count: data.newLeads.length },
     { id: "active" as const, label: "Active List", count: data.activeList.length },
+    { id: "free_call" as const, label: "Free Call", count: data.freeCalls?.length ?? 0 },
     { id: "followups" as const, label: "Follow-ups", count: data.followUps.length },
     { id: "converted" as const, label: "Converted", count: data.converted.length },
   ];
@@ -128,8 +133,23 @@ export function WorkspaceClient({
           Calling Workspace
         </h1>
         <p className="text-sm text-[var(--text-secondary)]">
-          Mandatory visibility rules: Active List shows Interested &amp; Call Back only.
+          Interested, Call Back, Free Call, Follow-up &amp; Converted stay in your workspace. Other statuses return to Admin Pool.
         </p>
+      </div>
+
+      {/* Status Summary Strip */}
+      <div className="flex flex-wrap gap-2">
+        {CALL_STATUSES.map((st) => (
+          <div
+            key={st}
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs"
+          >
+            <span className="text-[var(--text-muted)]">{st.replace(/_/g, " ")}: </span>
+            <span className="font-semibold tabular-nums">
+              {data.statusCounts?.[st] ?? 0}
+            </span>
+          </div>
+        ))}
       </div>
 
       {/* Tabs */}

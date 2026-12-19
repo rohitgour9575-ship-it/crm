@@ -3,6 +3,7 @@ import { z } from "zod";
 export const CALL_STATUSES = [
   "INTERESTED",
   "CALL_BACK",
+  "FREE_CALL",
   "NOT_INTERESTED",
   "NPC",
   "NO_RESPONSE",

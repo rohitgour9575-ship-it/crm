@@ -8,6 +8,7 @@ import { recordAuditLog } from "@/lib/audit/audit";
 const WORKSPACE_RETAINED_STATUSES = new Set<LeadStatus>([
   "INTERESTED",
   "CALL_BACK",
+  "FREE_CALL",
   "FOLLOW_UP_PENDING",
   "CONVERTED",
 ]);
