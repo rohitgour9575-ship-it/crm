@@ -17,6 +17,7 @@ export interface ValidPreviewRow {
   address: string | null;
   city: string | null;
   state: string | null;
+  pin: string | null;
   pan: string | null;
 }
 
@@ -70,6 +71,7 @@ export async function POST(request: Request) {
     address: string | null;
     city: string | null;
     state: string | null;
+    pin?: string | null;
     pan: string | null;
     errorReason: string | null;
   }[] = [];
@@ -85,6 +87,7 @@ export async function POST(request: Request) {
     const address = (mapping.address ? row[mapping.address] : "")?.trim() || null;
     const city = (mapping.city ? row[mapping.city] : "")?.trim() || null;
     const state = (mapping.state ? row[mapping.state] : "")?.trim() || null;
+    const pin = (mapping.pin ? row[mapping.pin] : "")?.trim() || null;
     const rawPan = (mapping.pan ? row[mapping.pan] : "")?.trim().toUpperCase() || null;
 
     if (!name) {
@@ -184,6 +187,7 @@ export async function POST(request: Request) {
       address,
       city,
       state,
+      pin,
       pan: rawPan,
       errorReason: null,
     });
@@ -255,6 +259,7 @@ export async function POST(request: Request) {
         address: item.address,
         city: item.city,
         state: item.state,
+        pin: item.pin ?? null,
         pan: item.pan,
       });
     }

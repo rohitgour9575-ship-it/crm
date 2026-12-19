@@ -47,6 +47,7 @@ export async function POST(request: Request) {
         address: row.address || null,
         city: row.city || null,
         state: row.state || null,
+        pin: row.pin || null,
         panEncrypted: row.pan ? encryptPan(row.pan) : null,
         panHash: row.pan ? hashPan(row.pan) : null,
         panMasked: row.pan ? maskPan(row.pan) : null,

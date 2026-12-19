@@ -59,6 +59,7 @@ export function LeadsClient({
     email: "",
     city: "",
     state: "",
+    pin: "",
     pan: "",
   });
 
@@ -125,7 +126,7 @@ export function LeadsClient({
         return;
       }
       setAddOpen(false);
-      setForm({ name: "", mobile: "", email: "", city: "", state: "", pan: "" });
+      setForm({ name: "", mobile: "", email: "", city: "", state: "", pin: "", pan: "" });
       await refresh();
     } catch {
       setError("Network error");
@@ -374,18 +375,24 @@ export function LeadsClient({
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm"
               />
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-2.5">
                 <input
                   placeholder="City"
                   value={form.city}
                   onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm"
                 />
                 <input
                   placeholder="State"
                   value={form.state}
                   onChange={(e) => setForm({ ...form, state: e.target.value })}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm"
+                />
+                <input
+                  placeholder="Pincode"
+                  value={form.pin}
+                  onChange={(e) => setForm({ ...form, pin: e.target.value })}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm"
                 />
               </div>
               <input

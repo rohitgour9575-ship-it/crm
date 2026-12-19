@@ -209,7 +209,7 @@ export function UploadWizard({
                 </button>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {(["name", "mobile", "email", "pan", "address", "city", "state"] as const).map(
+                {(["name", "mobile", "email", "pan", "address", "city", "state", "pin"] as const).map(
                   (field) => (
                     <div key={field}>
                       <label className="block text-[11px] font-medium capitalize text-[var(--text-secondary)] mb-1">

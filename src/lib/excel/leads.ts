@@ -9,7 +9,8 @@ export type LeadField =
   | "email"
   | "pan"
   | "state"
-  | "city";
+  | "city"
+  | "pin";
 
 export type ColumnMapping = Partial<Record<LeadField, string>>;
 
@@ -21,6 +22,7 @@ const HEADER_ALIASES: Record<LeadField, string[]> = {
   pan: ["pancard", "pan", "pan card", "pan number"],
   state: ["state"],
   city: ["city", "town"],
+  pin: ["pincode", "pin", "pin code", "postal code", "zip"],
 };
 
 export function autoMatchColumns(headers: string[]): ColumnMapping {
@@ -36,6 +38,17 @@ export function autoMatchColumns(headers: string[]): ColumnMapping {
   });
 
   return mapping;
+}
+
+function cellToString(cellVal: unknown): string {
+  if (cellVal === null || cellVal === undefined) return "";
+  if (typeof cellVal === "object") {
+    const obj = cellVal as { text?: string; richText?: { text: string }[]; result?: unknown };
+    if (typeof obj.text === "string") return obj.text.trim();
+    if (Array.isArray(obj.richText)) return obj.richText.map((r) => r.text).join("").trim();
+    if (obj.result !== undefined) return String(obj.result).trim();
+  }
+  return String(cellVal).trim();
 }
 
 export async function parseSpreadsheetBuffer(
@@ -78,7 +91,7 @@ export async function parseSpreadsheetBuffer(
     let hasAnyValue = false;
     headers.forEach((header, idx) => {
       const cellVal = values[idx + 1];
-      const str = cellVal !== null && cellVal !== undefined ? String(cellVal).trim() : "";
+      const str = cellToString(cellVal);
       if (str) hasAnyValue = true;
       record[header] = str;
     });
@@ -102,6 +115,7 @@ export async function buildSampleTemplateWorkbook(): Promise<Buffer> {
     { header: "Pancard", key: "pancard", width: 16 },
     { header: "State", key: "state", width: 18 },
     { header: "City", key: "city", width: 18 },
+    { header: "Pincode", key: "pin", width: 12 },
   ];
 
   sheet.addRow({
@@ -112,6 +126,7 @@ export async function buildSampleTemplateWorkbook(): Promise<Buffer> {
     pancard: "ABCDE1234F",
     state: "Maharashtra",
     city: "Mumbai",
+    pin: "400021",
   });
 
   sheet.getRow(1).font = { bold: true };

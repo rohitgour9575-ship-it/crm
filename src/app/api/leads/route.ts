@@ -126,6 +126,7 @@ export async function POST(request: Request) {
       address: parsed.data.address || null,
       city: parsed.data.city || null,
       state: parsed.data.state || null,
+      pin: parsed.data.pin || null,
       panEncrypted: pan ? encryptPan(pan) : null,
       panHash: pan ? hashPan(pan) : null,
       panMasked: pan ? maskPan(pan) : null,

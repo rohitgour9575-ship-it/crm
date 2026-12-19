@@ -28,6 +28,7 @@ export const createLeadSchema = z.object({
   address: z.string().trim().optional().or(z.literal("")),
   city: z.string().trim().optional().or(z.literal("")),
   state: z.string().trim().optional().or(z.literal("")),
+  pin: z.string().trim().optional().or(z.literal("")),
   pan: z
     .string()
     .trim()
